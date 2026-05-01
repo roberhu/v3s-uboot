@@ -1,0 +1,100 @@
+/*
+ * MR-DHV3_V1.0 - Allwinner V3s board for PJSIP network phone
+ * UART0 debug on PB8/PB9 (pins 48,49), SD boot on MMC0 (PF), TF on MMC1 (PG),
+ * EMAC internal EPHY. VOL+/VOL-/SET are ADC keys on LRADC0 (kernel). RUN LED on PG3.
+ */
+
+/dts-v1/;
+#include "sun8i-v3s.dtsi"
+#include "sunxi-common-regulators.dtsi"
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	model = "MR-DHV3 V1.0 (Allwinner V3s PJSIP)";
+	compatible = "allwinner,mr-dhv3", "allwinner,sun8i-v3s";
+
+	aliases {
+		serial0 = &uart0;
+		ethernet0 = &emac;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	/* RUN LED: schematic says RUN control is V3s PG3 (pio 6 3), same as kernel */
+	leds {
+		compatible = "gpio-leds";
+		pinctrl-names = "default";
+		pinctrl-0 = <&run_led_pins>;
+
+		run_led {
+			label = "run";
+			gpios = <&pio 6 3 GPIO_ACTIVE_HIGH>; /* PG3 */
+			default-state = "on";
+		};
+	};
+
+	/* VOL+/VOL-/SET are ADC keys on LRADC0 (kernel DTS only; u-boot has no lradc keys) */
+};
+
+&pio {
+	/* This board does not use PG for mmc1; RUN LED on PG3. No @0 to avoid unit_address_vs_reg. */
+	run_led_pins: run-led {
+		pins = "PG3";
+		function = "gpio_out";
+		drive-strength = <20>;
+		bias-pull-down;
+	};
+};
+
+/* UART0 on PB8/PB9 (pins 48, 49) for debug */
+&uart0 {
+	pinctrl-0 = <&uart0_pins_a>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+/* MMC0 (PF): SD card slot for BROM boot */
+&mmc0 {
+	pinctrl-0 = <&mmc0_pins_a>;
+	pinctrl-names = "default";
+	broken-cd;
+	bus-width = <4>;
+	vmmc-supply = <&reg_vcc3v3>;
+	status = "okay";
+};
+
+/* PG not used for mmc1 on this board; SD boot from mmc0 (PF) only */
+&mmc1 {
+	status = "disabled";
+};
+
+/* Internal EPHY 10/100 at address 0; phy = <&...> gives driver phyaddr (required by sun8i_emac). */
+&emac {
+	phy-mode = "mii";
+	allwinner,use-internal-phy;
+	phy = <&int_mii_phy>;
+	status = "okay";
+
+	mdio {
+		compatible = "snps,dwmac-mdio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		int_mii_phy: ethernet-phy@0 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <0>;
+		};
+	};
+};
+
+&usb_otg {
+	dr_mode = "otg";
+	status = "okay";
+};
+
+&usbphy {
+	usb0_id_det-gpio = <&pio 5 6 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};

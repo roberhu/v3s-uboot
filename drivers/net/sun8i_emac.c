@@ -756,6 +756,10 @@ static int sun8i_emac_eth_ofdata_to_platdata(struct udevice *dev)
 			priv->use_internal_phy = true;
 	}
 
+	/* Internal EPHY is at address 0; use it when phy handle wasn't parsed */
+	if (priv->use_internal_phy && priv->phyaddr < 0)
+		priv->phyaddr = 0;
+
 	priv->interface = pdata->phy_interface;
 
 	if (!priv->use_internal_phy)

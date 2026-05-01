@@ -125,6 +125,10 @@ int board_init(void)
 	gpio_request(CONFIG_MACPWR, "macpwr");
 	gpio_direction_output(CONFIG_MACPWR, 1);
 #endif
+#ifdef CONFIG_MACH_SUN8I_V3S
+	gpio_request(sunxi_name_to_gpio("PG3"), "run_led");
+	gpio_direction_output(sunxi_name_to_gpio("PG3"), 1);
+#endif
 
 	/* Uses dm gpio code so do this here and not in i2c_init_board() */
 	return soft_i2c_board_init();
@@ -554,6 +558,15 @@ void sunxi_board_init(void)
 		clock_set_pll1(CONFIG_SYS_CLK_FREQ);
 	else
 		printf("Failed to set core voltage! Can't set CPU frequency\n");
+
+#ifdef CONFIG_MACH_SUN8I_V3S
+	/* RUN LED on PG3: turn on as soon as U-Boot SPL runs (LicheePi Zero / MR-DHV3) */
+	{
+		struct sunxi_gpio *pio = BANK_TO_GPIO(GPIO_BANK(SUNXI_GPG(3)));
+		sunxi_gpio_set_cfgpin(SUNXI_GPG(3), SUNXI_GPIO_OUTPUT);
+		setbits_le32(&pio->dat, 1 << GPIO_NUM(SUNXI_GPG(3)));
+	}
+#endif
 }
 #endif
 

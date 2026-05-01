@@ -376,6 +376,23 @@ config MMC3_PINS
 	---help---
 	See MMC1_PINS help text.
 
+config MMC_SUNXI_SLOT_1
+	bool "Use MMC1 as primary slot (UART0 on MMC0 pins)"
+	depends on MMC
+	default n
+	---help---
+	Set this when the board has UART0 on PF2/PF4 (MMC0 pins) and
+	SD card on MMC1 (e.g. MR-DHV3). Primary MMC will be slot 1.
+
+config MMC_SUNXI_SLOT
+	int "mmc primary slot number (0=MMC0, 1=MMC1, 2=MMC2)"
+	depends on MMC
+	range 0 2
+	default 1 if MMC_SUNXI_SLOT_1
+	default 0
+	---help---
+	Primary MMC slot for SD card / eMMC.
+
 config MMC_SUNXI_SLOT_EXTRA
 	int "mmc extra slot number"
 	default -1
