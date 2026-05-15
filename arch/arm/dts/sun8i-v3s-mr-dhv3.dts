@@ -1,7 +1,7 @@
 /*
  * MR-DHV3_V1.0 - Allwinner V3s board for PJSIP network phone
  * UART0 debug on PB8/PB9 (pins 48,49), SD boot on MMC0 (PF), TF on MMC1 (PG),
- * EMAC internal EPHY. VOL+/VOL-/SET are ADC keys on LRADC0 (kernel). RUN LED on PG3.
+ * EMAC internal EPHY. VOL+/VOL− are ADC keys on LRADC0 (kernel: ~0.8V / ~1.5V). RUN LED on PG3.
  */
 
 /dts-v1/;
@@ -35,7 +35,7 @@
 		};
 	};
 
-	/* VOL+/VOL-/SET are ADC keys on LRADC0 (kernel DTS only; u-boot has no lradc keys) */
+	/* VOL+/VOL− are LRADC keys in kernel DTS only; U-Boot has no lradc key driver here */
 };
 
 &pio {
@@ -97,4 +97,22 @@
 &usbphy {
 	usb0_id_det-gpio = <&pio 5 6 GPIO_ACTIVE_HIGH>;
 	status = "okay";
+};
+
+/*
+ * SPI NAND W25N01G (schematic MR-DHV3_V1.0): SPI0, pins PC0–PC3 (same as Linux).
+ * U-Boot does not drive spi-nand here; node is for DT alignment / future drivers.
+ */
+&spi0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi0_pins_a>;
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <48000000>;
+		spi-tx-bus-width = <4>;
+		spi-rx-bus-width = <4>;
+	};
 };

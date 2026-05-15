@@ -15,6 +15,7 @@
 
 #include <asm/arch/cpu.h>
 #include <linux/stringify.h>
+#include <configs/mr_dhv3_env.h>
 
 #ifdef CONFIG_OLD_SUNXI_KERNEL_COMPAT
 /*
@@ -534,7 +535,8 @@ extern int soft_i2c_gpio_scl;
 	"fdtfile=" CONFIG_DEFAULT_DEVICE_TREE ".dtb\0" \
 	"console=ttyS0,115200\0" \
 	BOOTCMD_SUNXI_COMPAT \
-	BOOTENV
+	BOOTENV \
+	MR_DHV3_ENV_APPEND
 
 #else /* ifndef CONFIG_SPL_BUILD */
 #define CONFIG_EXTRA_ENV_SETTINGS

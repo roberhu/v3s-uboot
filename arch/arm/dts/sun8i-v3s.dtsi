@@ -221,6 +221,12 @@
 				drive-strength = <30>;
 				bias-pull-up;
 			};
+
+			spi0_pins_a: spi0@0 {
+				pins = "PC0", "PC1", "PC2", "PC3";
+				function = "spi0";
+				drive-strength = <30>;
+			};
 		};
 
 		timer@1c20c00 {
@@ -282,6 +288,21 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";
+		};
+
+		spi0: spi@01c68000 {
+			compatible = "allwinner,sun8i-h3-spi";
+			reg = <0x01c68000 0x1000>;
+			interrupts = <GIC_SPI 65 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&ccu CLK_BUS_SPI0>, <&ccu CLK_SPI0>;
+			clock-names = "ahb", "mod";
+			resets = <&ccu RST_BUS_SPI0>;
+			reset-names = "ahb";
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi0_pins_a>;
+			status = "disabled";
+			#address-cells = <1>;
+			#size-cells = <0>;
 		};
 
 		gic: interrupt-controller@1c81000 {

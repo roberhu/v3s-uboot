@@ -719,4 +719,13 @@ config SPL_STACK_R_ADDR
 	default 0x4fe00000 if MACH_SUN4I || MACH_SUN5I || MACH_SUN6I || MACH_SUN7I || MACH_SUN8I || MACH_SUN50I
 	default 0x2fe00000 if MACH_SUN9I
 
+config MR_DHV3
+	bool "MR-DHV3: extra env for SD-boot Linux (SPI NAND via kernel MTD)"
+	depends on MACH_SUN8I_V3S
+	default n
+	help
+	  Adds bootsd_zimage / bootsd_ext4 and spi_nand_info. W25N01G SPI NAND
+	  is programmed from Linux using /dev/mtd* (this U-Boot has no SPI-NAND
+	  driver). Enable for MR_DHV3_defconfig.
+
 endif
